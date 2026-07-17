@@ -277,16 +277,43 @@
     </div>
 </div>
 
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-    let audioInjected = false;
+    let ytPlayer = null;
+
+    // Load the player muted right away - browsers always allow muted autoplay.
+    // Sound is turned on later, directly inside the tap handler, which is what
+    // mobile browsers (Chrome for Android especially) require before they'll
+    // let embedded audio actually make noise.
+    function onYouTubeIframeAPIReady() {
+        ytPlayer = new YT.Player('audio-wrapper', {
+            height: '20',
+            width: '20',
+            videoId: 'hLo_MbhAYWc',
+            playerVars: {
+                autoplay: 1,
+                mute: 1,
+                loop: 1,
+                playlist: 'hLo_MbhAYWc',
+                playsinline: 1,
+                controls: 0
+            },
+            events: {
+                onReady: function(e) {
+                    e.target.mute();
+                    e.target.playVideo();
+                }
+            }
+        });
+    }
 
     function enterInvitation() {
-        // Only inject the audio on the very first click to prevent reloading
-        if (!audioInjected) {
-            document.getElementById('audio-wrapper').innerHTML = 
-                `<iframe width="20" height="20" src="https://www.youtube.com/embed/hLo_MbhAYWc?autoplay=1&loop=1&playlist=hLo_MbhAYWc&playsinline=1" 
-                title="Audio Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-            audioInjected = true;
+        // Unmuting here happens as a direct result of the user's tap, which is
+        // what makes mobile browsers honor the sound instead of blocking it.
+        if (ytPlayer && typeof ytPlayer.unMute === 'function') {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(100);
+            ytPlayer.playVideo();
         }
 
         // Hide front elements smoothly
